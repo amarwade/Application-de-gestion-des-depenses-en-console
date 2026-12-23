@@ -1,71 +1,70 @@
-Application de Gestion de Dépenses
+# Gestion de dépenses en console
 
-Description
+Application Java en ligne de commande pour suivre ses finances personnelles : on enregistre ses revenus et ses dépenses, on consulte l'historique et on suit son solde. Les transactions sont enregistrées dans un fichier texte et rechargées au démarrage.
 
-L'Application de Gestion de Dépenses est une application en ligne de commande développée en Java, qui permet aux utilisateurs de suivre et gérer leurs finances personnelles de manière simple et intuitive. Elle permet à l'utilisateur d'enregistrer ses revenus et dépenses, de consulter l'historique de ses transactions, de supprimer une transaction et de suivre l'évolution de son solde. les transactions enregistrer sont stockées dans un fichier txt. ce qui va permettre de pas perdre  les données.
+Le code suit l'architecture MVC : la vue, le contrôleur et la logique métier sont séparés, et la logique métier accède aux données à travers une interface de dépôt.
 
-L'application est structurée selon l'architecture MVC (Modèle-Vue-Contrôleur), garantissant une séparation claire des responsabilités et une évolutivité du code.
+## Aperçu
 
-Fonctionnalités
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/captures/ajout-depense.webp" alt="Ajout d'une dépense : type, montant, choix de la catégorie et description" width="100%"><br><sub>Ajout d'une dépense, avec le choix de la catégorie</sub></td>
+<td width="50%" valign="top"><img src="docs/captures/historique-solde.webp" alt="Liste des transactions enregistrées puis affichage du solde actuel" width="100%"><br><sub>Historique des transactions et solde</sub></td>
+</tr>
+</table>
 
-Gestion des transactions : Enregistrement des revenus et des dépenses avec des informations détaillées telles que la catégorie, la description, le montant et la date.
+## Fonctionnalités
 
-Historique des transactions : Consultation des transactions passées et de leur répartition.
+- Ajout d'un revenu (avec sa provenance) ou d'une dépense (avec sa catégorie et une description)
+- Refus d'une dépense supérieure au solde disponible et d'un montant nul ou négatif
+- Six catégories de dépenses : alimentation, transport, loyer, divertissement, santé, autres
+- Historique des transactions, datées automatiquement
+- Calcul du solde
+- Suppression d'une transaction saisie par erreur
+- Sauvegarde dans `transactions.txt` et rechargement au démarrage
 
-Calcul du solde : Calcul automatique du solde en fonction des transactions saisies.
+## Lancer l'application
 
-Supprimer une transaction lorsqu'il y'a erreur lors de l'renregistrement.
+Prérequis : un JDK 17 ou plus récent.
 
-Enregistrer toutes les transactions dans un fichier .txt et les charger au demarrage de l'application.
+Depuis la racine du projet, dans Git Bash, macOS ou Linux :
 
-Interface en ligne de commande : Interaction simple et fluide via une interface textuelle.
+```bash
+javac -encoding UTF-8 -d bin Main.java src/*.java src/*/*.java
+java -cp bin Main
+```
 
-Architecture
+Dans PowerShell :
 
-Le projet utilise l'architecture MVC, séparant ainsi le modèle, la vue et le contrôleur :
+```powershell
+javac -encoding UTF-8 -d bin (Get-ChildItem -Recurse -Filter *.java).FullName
+java -cp bin Main
+```
 
-Modèle :
+Le fichier `transactions.txt` est créé dans le dossier courant à la première transaction.
 
-Le modèle représente la logique métier et les données, avec des classes comme Transaction pour les opérations financières et FinanceManager pour le calcul du solde.
+## Architecture
 
-Utilisation de TransactionRepository pour gérer la persistance des données (ici stockées en mémoire avec TransactionRepositoryImpl).
+| Couche | Classes | Rôle |
+| --- | --- | --- |
+| Modèle | `Transaction`, `TransactionType`, `Category`, `FinanceManager` | Données d'une transaction et calcul du solde |
+| Persistance | `TransactionRepository` (interface), `TransactionRepositoryImpl` | Lecture et écriture du fichier `transactions.txt` |
+| Vue | `ConsoleView` | Menus, saisies et affichage dans la console |
+| Contrôleur | `FinanceController` | Enchaîne les actions selon le choix de l'utilisateur |
+| Point d'entrée | `Main` | Assemble les composants et démarre l'application |
 
-Vue :
+```
+├── Main.java
+└── src
+    ├── TransactionRepositoryImpl.java
+    ├── controller/FinanceController.java
+    ├── model/
+    │   ├── Category.java
+    │   ├── FinanceManager.java
+    │   ├── Transaction.java
+    │   └── TransactionType.java
+    ├── repository/TransactionRepository.java
+    └── view/ConsoleView.java
+```
 
-La vue est responsable de l'interaction avec l'utilisateur via la classe ConsoleView. Elle affiche des menus et récupère les entrées utilisateur.
-
-Contrôleur :
-
-Le contrôleur gère l'interaction entre la vue et le modèle via la classe FinanceController. Il orchestre les actions de l'application en fonction des choix de l'utilisateur.
-
-Point d'entrée :
-
-La classe Main sert de point d'entrée de l'application, initialisant tous les composants nécessaires et lançant l'application.
-
-Structure du Projet
-
-📦 Gestion de DEPENSE 
- ┣ 📂 src  
- ┃ ┣ 📂 model  
- ┃ ┃ ┣ Transaction.java  
- ┃ ┃ ┣ TransactionType.java  
- ┃ ┃ ┣ Category.java  
- ┃ ┃ ┗ FinanceManager.java  
- ┃ ┣ 📂 view  
- ┃ ┃ ┗ ConsoleView.java  
- ┃ ┣ 📂 controller  
- ┃ ┃ ┗ FinanceController.java  
- ┃ ┣ 📂 repository  
- ┃ ┃ ┣ TransactionRepository.java  
- ┃ ┃ ┗ FileManager.java (si utilisé)  
- ┃ ┗ TransactionRepositoryImpl.java  
- ┗ Main.java
-
-Évolutivité
-Grâce à son architecture modulaire, cette application peut facilement évoluer. Par exemple :
-
-Interface graphique : Remplacer la vue en ligne de commande par une interface graphique (GUI) avec des technologies comme JavaFX ou Swing.
-
-Base de données : Intégrer une base de données (comme MySQL ou SQLite) pour stocker les transactions de manière persistante.
-
-Version mobile : Développer une version mobile de l'application en utilisant un framework comme JavaFX pour Android ou en la réécrivant pour Android Studio.
+`FinanceManager` ne connaît que l'interface `TransactionRepository` : on peut remplacer le fichier texte par une base de données sans toucher à la logique métier. De même, seule `ConsoleView` dépend de la console.

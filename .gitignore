@@ -1,0 +1,6 @@
+# Fichiers compilés
+*.class
+bin/
+
+# Données enregistrées par l'application à l'exécution
+transactions.txt
